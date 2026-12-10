@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kimi · Outreach inbox</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#19392d;font:16px/1.45 "Segoe UI",Arial,sans-serif}header,main{max-width:1300px;margin:auto;padding:22px 4vw}header{display:flex;align-items:center;gap:14px}header strong{font-size:23px;letter-spacing:-1px}.mark{background:#165c48;color:white;border-radius:12px;padding:3px 12px;font-size:24px;font-weight:700}.mode{margin-left:auto;color:#28644d;background:#daecde;padding:5px 12px;border-radius:20px}h1{font-size:clamp(30px,4vw,48px);letter-spacing:-2px;margin:0 0 16px}h2,h3,p{margin:0 0 10px}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #bdcbc2;border-radius:8px;background:white;padding:8px 12px}button{cursor:pointer;font-weight:600}button:hover{background:#e4eee7}button.primary{background:#155943;color:white;border-color:#155943}button:disabled{opacity:.5;cursor:wait}.bar,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar{margin:0 0 16px}.board{display:grid;grid-template-columns:minmax(220px,1fr) minmax(320px,2fr);border:1px solid #cdd8d0;border-radius:14px;overflow:hidden;background:white}.list{border-right:1px solid #dbe2dc;background:#fafbf9;padding:12px}.list button{display:block;width:100%;text-align:left;margin-bottom:5px;background:transparent;border-color:transparent}.list button.sel{background:#dfede4;border-color:#c0d8c8}.list small,small{display:block;color:#526b5e;font-size:13px}.pane{padding:22px}.history{background:#f1f5f1;border-radius:10px;padding:12px;min-height:160px;max-height:380px;overflow:auto;margin:14px 0}.msg{width:fit-content;max-width:85%;background:white;border:1px solid #dae2db;border-radius:10px;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}.out{margin-left:auto;background:#e1efe5}.msg small{margin-top:4px}.compose{display:flex;gap:8px;margin:8px 0}.compose input{min-width:0;flex:1}details{margin-top:18px;border-top:1px solid #dce4dc;padding-top:10px}summary{font-weight:600;cursor:pointer}label{display:block;margin:8px 0}label input,label textarea{display:block;width:100%;margin-top:3px}#notice{min-height:1.5em;color:#854711}.tag{font-size:14px;color:#34684e}.stat{margin:0 0 18px;color:#4f6d5d}@media(max-width:720px){.board{display:block}.list{border:0;max-height:190px;overflow:auto}.pane{padding:12px}main,header{padding:14px}}
+
+.amber{--ink:#854307;--wash:#fff0cf}.blue{--ink:#174c98;--wash:#e4efff}.green{--ink:#116047;--wash:#d9f4e7}.purple{--ink:#65409b;--wash:#f0e8ff}.red{--ink:#9c293e;--wash:#ffe5e9}.grey{--ink:#435364;--wash:#e9eef2}
+.badge,.count,.symbol{display:inline-flex;align-items:center;justify-content:center;background:var(--wash);color:var(--ink);font-weight:700}
+.badge{border-radius:16px;padding:3px 10px;gap:6px;font-size:13px;margin:5px 0}.symbol{width:19px;height:19px;border-radius:50%;font-size:15px}.badge .symbol{width:auto;height:auto}
+.queues{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.queues button{display:flex;align-items:center;gap:7px;font-size:14px;padding:8px 10px;border-color:#ced9d2}
+.count{border-radius:12px;min-width:24px;padding:1px 6px;font-size:13px;font-variant-numeric:tabular-nums}
+.queues button[aria-pressed=true]{background:var(--wash);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.queues button[aria-pressed=true] .count{background:var(--ink);color:white}
+.queues button:hover{border-color:var(--ink)}.list button:hover{border-color:#a5bdb0}
+#health{font-size:13px;color:#526b5e}#health a{color:inherit}
+#notice:empty,#help-summary:empty{display:none}.bar{margin-bottom:12px}
+@media(max-width:720px){.queues{display:grid;grid-template-columns:1fr 1fr}.queues button{font-size:13px;text-align:left;gap:4px;padding:6px}.count{margin-left:auto}.bar input,.bar select{max-width:100%}}
+</style>
+<header><span class="mark">k</span><strong>Kimi</strong><span class="mode" id="mode"></span></header><main><h1>Outreach inbox</h1><p id="stats" class="stat"></p>
+<form id="batch-form" class="bar" hidden><label for="batch-pic">PIC name</label><input id="batch-pic" maxlength="80" required placeholder="Enter a name"><button class="primary">Contact next 10</button><span id="batch-info" role="status"></span></form>
+<nav class="queues" id="queues" aria-label="Inbox filters"></nav>
+<div class="bar"><input id="search" aria-label="Search stores" placeholder="Search stores"><select id="filter" aria-label="Filter conversations"><option value="">All stores</option><option value="ready">Ready for outreach</option><option value="live">Live chat</option><option value="review">Needs review</option><option value="agreed">Agreed</option></select><button id="sync-only" title="Refresh all store conversations through OpenWA without sending messages">Sync only</button><button id="check-replies" class="primary" title="Sync chats and send introductions to eligible confirmations">Check replies + introduce</button><span id="help-summary" role="status"></span><button id="import">Import store list</button><button id="campaign"></button><button id="sync">Sync contact times</button></div><div role="status" id="notice"></div>
+<p id="health" hidden><a href="http://127.0.0.1:4180/" id="wa" target="_blank" rel="noopener"></a> · <a href="http://127.0.0.1:4181/" id="ba" target="_blank" rel="noopener"></a> · <span id="fresh"></span></p>
+<div class="board"><nav class="list" id="list" aria-label="Stores"></nav><section class="pane" id="pane"></section></div></main>
+<script type="module">
+const $=id=>document.getElementById(id),escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={contacted:'Contacted',ready:'Ready for outreach',identity:'Awaiting identity confirmation',reply:'Awaiting reply to Kimi',live:'Live chat',review:'Needs review',opted_out:'Opted out',wrong_number:'Wrong number',agreed:'Agreed',rejected:'Not interested',opening_pending:'Sending opening',intro_pending:'Sending introduction'};
+const interestLabels={none:'Awaiting reply to introduction',interested:'Interested',declined:'Not interested',unclear:'Interest unclear'};
+let data={stores:[],messages:[]},selected='',signature='',busy=false,queue='';
+const styles={review:['amber','!'],identity:['blue','◷'],reply:['blue','◷'],contacted:['blue','◷'],live:['green','●'],agreed:['green','✓'],ready:['grey','○'],opted_out:['red','⊘'],wrong_number:['red','×'],rejected:['red','×'],opening_pending:['purple','↗'],intro_pending:['purple','↗']};
+function badge(stage){
+ const [tone,icon]=styles[stage]||['grey','•'];
+ return '<span class="badge '+tone+'"><span class="symbol" aria-hidden="true">'+icon+'</span>'+escape(labels[stage]||stage)+'</span>';
+}
+const queues=[
+ ['all','All stores','grey','',()=>true],
+ ['review','Needs review','amber','!',s=>s.stage==='review'],
+ ['waiting','Awaiting response','blue','◷',s=>['identity','reply'].includes(s.stage)||(s.stage==='contacted'&&!s.responded)],
+ ['live','Live chat','green','●',s=>s.stage==='live'],
+ ['closed','Not interested','red','×',s=>s.stage==='rejected'],
+ ['responded','Responded','purple','✓',s=>s.responded],
+ ['help','Needs your help','red','!',s=>s.help_count>0]
+];
+$('queues').innerHTML=queues.map(([id,title,tone,icon])=>'<button id="'+id+'" class="'+tone+'" aria-pressed="false">'+(icon?'<span class="symbol" aria-hidden="true">'+icon+'</span>':'')+title+' <span class="count" id="count-'+id+'"></span></button>').join('');
+$('filter').innerHTML='<option value="">All statuses</option>'+Object.entries(labels).map(([key,title])=>'<option value="'+key+'">'+title+'</option>').join('');
+let batchBusy=false,batchId=crypto.randomUUID();
+let batchTimer,pendingBatch=null;
+async function batchInfo(){
+ if(!data.readOnly)return;
+ const form=$('batch-form');form.hidden=false;
+ const response=await fetch('/api/batch');
+ if(!response.ok)throw Error('Batch status unavailable');
+ const job=await response.json();
+ clearTimeout(batchTimer);
+ pendingBatch=job?.state==='queued'?job:null;
+ const active=Boolean(job?.processing);
+ form.querySelector('button').disabled=batchBusy||active;
+ form.querySelector('button').textContent=active?'Processing batch…':pendingBatch?'Retry this batch':'Contact next 10';
+ $('batch-pic').disabled=Boolean(pendingBatch);
+ if(pendingBatch)$('batch-pic').value=job.pic;
+ if(active)batchTimer=setTimeout(()=>batchInfo().catch(()=>{}),3000);
+ if(job){
+   const sent=job.rows.filter(r=>['synced','accepted'].includes(r.state)).length;
+   const synced=job.rows.filter(r=>r.state==='synced').length;
+   const state=active?'Processing':pendingBatch?'Waiting for retry':job.state;
+   $('batch-info').textContent=job.pic+' · '+state+' · '+sent+' contacted · '+synced+' updated in Sheets';
+ }
+}
+$('batch-form').onsubmit=async e=>{
+ e.preventDefault();if(batchBusy)return;batchBusy=true;
+ e.currentTarget.querySelector('button').disabled=true;
+ try{
+   const r=await fetch('/api/batch',{method:'POST',headers:{'Content-Type':'application/json','X-Kimi-Action':'1'},body:JSON.stringify({id:pendingBatch?.id||batchId,pic:pendingBatch?.pic||$('batch-pic').value.trim()})});
+   const job=await r.json();if(!r.ok)throw Error(job.error||'Unable to queue outreach');
+   batchId=crypto.randomUUID();$('batch-pic').value='';$('batch-info').textContent='Queued for '+job.pic;
+ }catch(error){$('batch-info').textContent=error.message;}
+ finally{batchBusy=false;await batchInfo().catch(()=>{});}
+};
+async function refresh(){const r=await fetch('/api/inbox');if(!r.ok)throw Error('Unable to load inbox');data=await r.json();render();}
+function render(){
+ for(const key of ['import','campaign','sync'])$(key).hidden=Boolean(data.readOnly);
+ $('campaign').textContent=data.running?'Pause outreach':'Start eligible outreach';$('campaign').title=data.runMessage||'';
+ const match=queues.find(([id])=>id===(queue||'all'))[4];
+ const filtered=data.stores.filter(s=>(!$('filter').value||s.stage===$('filter').value)
+   &&match(s)
+   &&(s.name+' '+s.phone).toLowerCase().includes($('search').value.toLowerCase()));
+ if(!filtered.some(s=>s.phone===selected))selected=filtered[0]?.phone||'';
+ $('mode').textContent=data.mode;$('stats').textContent=data.stores.length+' stores   ·   '+data.stores.filter(s=>s.contacted).length+' contacted   ·   '+data.stores.filter(s=>s.stage==='live').length+' in live chat';
+ const helpStores=data.stores.filter(s=>s.help_count>0);
+ const helpCount=helpStores.reduce((total,s)=>total+s.help_count,0);
+ for(const [id,title,,,test] of queues){
+   $('count-'+id).textContent=id==='help'?helpCount:data.stores.filter(test).length;
+   $(id).setAttribute('aria-pressed',String(!$('filter').value&&(queue||'all')===id));
+ }
+ $('help-summary').textContent=helpCount?helpCount+' message'+(helpCount===1?'':'s')+' across '+helpStores.length+' store'+(helpStores.length===1?'':'s'):'';
+ $('list').innerHTML=filtered.map(s=>'<button data-phone="'+escape(s.phone)+'" class="'+(s.phone===selected?'sel':'')+'">'+escape(s.name)+'<br>'+badge(s.stage)+'<small>'+
+   (s.responded?'Responded':s.stage==='contacted'?'Replies in WhatsApp Desktop':'No response yet')+(s.stage==='rejected'?' · Deal closed':s.interest!=='none'?' · '+interestLabels[s.interest]:'')+(s.has_question?' · Asked a question':'')+
+   (s.help_count?' · '+s.help_count+' need help':'')+'</small></button>').join('')||'No matching stores';
+ const s=data.stores.find(v=>v.phone===selected),ms=data.messages.filter(v=>v.phone===selected),sig=JSON.stringify([s,ms,data.mode]);if(sig===signature)return;
+ if(s&&document.activeElement?.closest('#pane')&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName)&&$('pane').dataset.phone===selected)return;
+ signature=sig;$('pane').dataset.phone=selected;
+ if(!s){$('pane').textContent='Select a store to view its conversation.';return;}
+ const human=!data.readOnly&&['live','review','agreed'].includes(s.stage),auto=['identity','reply','ready'].includes(s.stage);
+ $('pane').innerHTML='<h2>'+escape(s.name)+'</h2><small>'+escape(s.phone)+'</small><p class="tag">'+badge(s.stage)+' · Automation '+(auto&&s.eligible?(data.readOnly?'configured':'enabled'):'disabled')+'</p>'+
+ (s.contacted?'<small>Contacted '+escape(s.contacted)+' · Sheet '+escape(s.sync||'imported')+'</small>':'')+
+ '<p>'+ (s.responded?'Responded':s.stage==='contacted'?'Check WhatsApp Desktop for replies':'No response yet')+(s.stage==='rejected'?' · Deal closed':s.interest!=='none'?' · '+interestLabels[s.interest]:'')+(s.has_question?' · Asked a question':'')+'</p>'+
+ (s.help_count&&!data.readOnly?'<button data-help="'+ms.filter(m=>m.actor==='store').at(-1).sequence+'">Mark help handled</button>':'')+
+ '<div class="history">'+(ms.map(m=>'<div class="msg '+(m.actor==='store'?'':'out')+'">'+escape(m.body)+'<small>'+escape(m.actor)+' · '+escape(m.state)+' · '+(m.provider?.startsWith('recovered:')?'Recovered · original time unknown':escape(new Date(m.ts).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})))+'</small>'+(m.state==='unknown'?'<button data-id="'+escape(m.id)+'" data-result="yes">Verified sent</button> <button data-id="'+escape(m.id)+'" data-result="no">Verified failed</button>':'')+'</div>').join('')||'<small>No messages yet.</small>')+'</div>'+
+ '<div class="actions">'+(!data.readOnly&&s.stage==='ready'&&s.eligible?'<button class="primary" data-action="open">Send opening message</button>':'')+(!data.readOnly&&['ready','identity','reply','review'].includes(s.stage)?'<button data-stage="live">Take over</button>':'')+(human&&s.stage!=='agreed'?'<button data-stage="agreed">Mark agreed</button>':'')+(human?'<button data-stage="rejected">Close as not interested</button><button data-stage="opted_out">Record opt-out</button>':'')+'</div>'+
+ (human?'<form class="compose" data-form="manual"><input required aria-label="Operator message" placeholder="Write an operator reply"><button class="primary">Send reply</button></form>':'')+
+ (data.mode==='Demo'?'<form class="compose" data-form="demo"><input required aria-label="Simulated store reply" placeholder="Simulate a store reply"><button>Receive reply</button></form>':'')+
+ (data.readOnly?'':'<details><summary>Assignment and notes</summary><form data-form="edit"><label>Assigned operator<input name="owner" value="'+escape(s.owner)+'"></label><label>Internal notes<textarea name="note">'+escape(s.note)+'</textarea></label>'+(s.stage==='agreed'?'<label>Appointment details<input name="appointment" value="'+escape(s.appointment)+'"></label>':'')+'<button>Save details</button></form></details>');
+ const history=document.querySelector('.history');history.scrollTop=history.scrollHeight;
+}
+async function act(path,body={}){
+ if(busy)return;busy=true;$('notice').textContent='Working…';
+ try{const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Kimi-Action':'1'},body:JSON.stringify({phone:selected,...body})});const v=await r.json();if(!r.ok)throw Error(v.error);$('notice').textContent='Saved';document.activeElement?.blur();signature='';await refresh();}
+ catch(e){$('notice').textContent=e.message;await refresh().catch(()=>{});}finally{busy=false;}
+}
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){selected=b.dataset.phone;render();}};
+$('search').oninput=render;$('filter').onchange=()=>{queue='';render();};
+for(const [key] of queues)$(key).onclick=()=>{queue=key==='all'||queue===key?'':key;$('filter').value='';$('search').value='';render();};
+$('sync-only').onclick=async()=>{
+ if(busy)return;
+ busy=true;$('sync-only').disabled=true;$('check-replies').disabled=true;
+ $('notice').textContent='Checking WhatsApp history for every contacted store…';
+ try{
+   const response=await fetch('/api/check-replies',{cache:'no-store'});
+   if(!response.ok)throw Error('Unable to reach Kimi');
+   const {history,connection}=await response.json();
+   await refresh();await health();
+   if(!history?.verified)throw Error('History unavailable. OpenWA is '+connection.toLowerCase()+'.');
+   $('notice').textContent=history.checked+' chats verified · '+history.imported+' new replies'+(history.failed?' · '+history.failed+' incomplete':'')+' · Nothing sent';
+ }catch(error){$('notice').textContent=error.message;}
+ finally{busy=false;$('sync-only').disabled=false;$('check-replies').disabled=false;}
+};
+$('check-replies').onclick=async()=>{
+ if(busy)return;
+ busy=true;$('check-replies').disabled=true;$('notice').textContent='Checking for replies…';
+ try{
+   const response=await fetch('/api/check-replies',{method:'POST',headers:{'X-Kimi-Action':'1'}});
+   if(!response.ok)throw Error('Unable to check reply status');
+   const {connection,history,introductions,senderOffline}=await response.json();
+   await refresh();
+   const count=data.stores.filter(s=>s.responded).length;
+   if(count){queue='responded';$('filter').value='';$('search').value='';render();}
+   const summary=count===1?'1 store has responded.':count+' stores have responded.';
+   if(connection==='Connected')$('notice').textContent=(count?summary:'No replies have synced yet.')+
+     (history?.failed?' '+history.failed+' chats could not be checked.':!history?' WhatsApp history is temporarily unavailable.':'')+
+     (senderOffline?' Baileys is offline. No introductions sent.':'')+
+     (introductions?' '+introductions.sent+' introductions sent.'+(introductions.failed?' '+introductions.failed+' sends need review.':''):'');
+   else if(connection==='Demo')$('notice').textContent='Demo inbox. '+summary;
+   else{
+     const link=document.createElement('a');link.href='http://127.0.0.1:4180/';link.textContent='Open WhatsApp pairing';
+     $('notice').replaceChildren('OpenWA is '+connection.toLowerCase()+'. '+count+' '+(count===1?'store has':'stores have')+' a synced reply. ',link);
+   }
+ }catch(error){$('notice').textContent=error.message;}
+ finally{busy=false;$('check-replies').disabled=false;}
+};
+$('campaign').onclick=()=>act(data.running?'pause':'start');
+$('import').onclick=()=>act('import');$('sync').onclick=()=>act('sync');
+$('pane').onclick=e=>{const d=e.target.dataset,s=data.stores.find(v=>v.phone===selected);
+ if(d.action)act(d.action);if(d.stage)act('edit',{...s,stage:d.stage});if(d.id)act('reconcile',{id:d.id,accepted:d.result==='yes'});if(d.help)act('help-done',{through:Number(d.help)});};
+$('pane').onsubmit=e=>{e.preventDefault();const f=e.target,s=data.stores.find(v=>v.phone===selected);if(f.dataset.form==='edit')act('edit',{...s,...Object.fromEntries(new FormData(f))});else act(f.dataset.form,{body:f.querySelector('input').value,id:crypto.randomUUID()});};
+async function health(){
+ if(!data.readOnly)return;
+ $('health').hidden=false;
+ try{
+  const r=await fetch('/api/sync-status',{signal:AbortSignal.timeout(3000)});
+  if(!r.ok)throw Error();
+  const s=await r.json();
+  $('wa').textContent='OpenWA · '+s.openwa;
+  $('ba').textContent='Baileys · '+s.baileys;
+  const late=s.failed||s.openwa!=='Connected'||!s.lastCheck||Date.now()-s.lastCheck>90000;
+  $('fresh').style.color=late?'#a33e09':'#155b46';
+  $('fresh').textContent=(late?'History check delayed · ':'')+(s.lastCheck?'Last full check '+new Date(s.lastCheck).toLocaleTimeString():'Waiting for first check')+(s.failed?' · '+s.failed+' incomplete'+(s.missing?.length?' (numbers ending '+s.missing.join(', ')+')':''):s.checked?' · '+s.checked+' chats verified · '+s.received+' incoming messages':'');
+ }catch{
+  $('wa').textContent='OpenWA status unknown';$('ba').textContent='Baileys status unknown';
+  $('fresh').textContent='Sync offline. Reopen Start Kimi.';$('fresh').style.color='#a33e09';
+ }
+}
+await refresh().catch(()=>$('notice').textContent='Inbox unavailable. Retrying…');
+void batchInfo().catch(()=>{});void health();setInterval(health,5000);
+setInterval(()=>{if(!busy)refresh().catch(e=>$('notice').textContent=e.message);},2000);
+</script></html>
+
+

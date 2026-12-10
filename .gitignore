@@ -1,0 +1,29 @@
+# This working directory also contains real WhatsApp sessions and customer data.
+# Track reviewed source paths only.
+/*
+!/.gitignore
+!/README.md
+!/outputs/
+!/work/
+/outputs/*
+!/outputs/Kimi/
+!/outputs/start-kimi.mjs
+!/outputs/Start Kimi.cmd
+/outputs/Kimi/*
+!/outputs/Kimi/*.mjs
+!/outputs/Kimi/index.html
+!/outputs/Kimi/README.md
+!/outputs/Kimi/run-demo.cmd
+!/outputs/Kimi/pilot.env.example
+!/outputs/Kimi/photocopy-introduction.txt
+/work/*
+!/work/reconcile-kimi-dashboard.mjs
+!/work/kimi-gateways/
+/work/kimi-gateways/*
+!/work/kimi-gateways/pair.mjs
+!/work/kimi-gateways/package.json
+!/work/kimi-gateways/package-lock.json
+private-*
+*.env
+*.sqlite*
+node_modules/
